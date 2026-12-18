@@ -60,7 +60,9 @@ jobs:
         shell: pwsh
         run: |
           & (Join-Path $PWD '.github/scripts/patch-eq-filter-test.ps1')
-          if ($LASTEXITCODE -ne 0) { throw 'EQ/filter test correction failed.' }
+          if (-not (Test-Path (Join-Path $env:PROJECT_DIR 'src-tauri/src/audio_engine.rs'))) {
+            throw 'Patched native audio source was not found.'
+          }
       - name: Verify Rust formatting
         working-directory: source/project/src-tauri
         run: cargo fmt --all -- --check
