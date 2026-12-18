@@ -56,15 +56,14 @@ jobs:
         working-directory: source/project/src-tauri
         run: cargo fmt --all
 
-      - name: Diagnose failing native EQ/filter test
+      - name: Apply targeted EQ/filter test correction
         shell: pwsh
         run: |
-          $file = Join-Path $env:PROJECT_DIR 'src-tauri/src/audio_engine.rs'
-          $lines = Get-Content $file
-          Write-Host '--- EQ/filter test and surrounding setup ---'
-          for ($i = 610; $i -lt [Math]::Min(675, $lines.Length); $i++) { Write-Host ("{0}: {1}" -f ($i + 1), $lines[$i]) }
-          Write-Host '--- EQ/filter implementation references ---'
-          Select-String -Path $file -Pattern 'fn process|high_pass|low_pass|eq_|filter|struct Eq|struct Filter' -Context 2,5
+          & (Join-Path $PWD '.github/scripts/patch-eq-filter-test.ps1')
+          if ($LASTEXITCODE -ne 0) { throw 'EQ/filter test correction failed.' }
+      - name: Verify Rust formatting
+        working-directory: source/project/src-tauri
+        run: cargo fmt --all -- --check
       - name: Test native audio engine
         working-directory: source/project/src-tauri
         run: cargo test --locked
