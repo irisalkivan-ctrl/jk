@@ -6,7 +6,7 @@ on:
   push:
     paths:
       - 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
-      - '.github/patches/**'
+      - '.github/scripts/**'
       - '.github/workflows/windows-x64-build.yml'
 
 permissions:
@@ -29,15 +29,18 @@ jobs:
           if (-not (Test-Path (Join-Path $project 'package.json'))) { throw 'The ZIP does not contain project/package.json.' }
           "PROJECT_DIR=$project" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      - name: Set up Python for deterministic source patching
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Apply Stage 5.3 native reverse and platter-scratch source changes
         shell: pwsh
         run: |
-          git apply --check --directory=source/project .github/patches/STAGE-5.3-native-transport.patch
-          if ($LASTEXITCODE -ne 0) { throw 'Stage 5.3 source patch did not match the supplied source archive.' }
-          git apply --directory=source/project .github/patches/STAGE-5.3-native-transport.patch
-          if ($LASTEXITCODE -ne 0) { throw 'Could not apply Stage 5.3 native transport source patch.' }
+          python .github/scripts/apply-stage-5.3-native-transport.py "$env:PROJECT_DIR"
+          if ($LASTEXITCODE -ne 0) { throw 'Stage 5.3 native transport source patch failed.' }
 
-      # Retained as a guard for older source archives; Stage 5.3 already includes this sync fix.
+      # Retained as a guard for older source archives; Stage 5.3 includes the startup sync fix.
       - name: Verify Stage 5.2 native audio startup synchronization
         shell: pwsh
         run: |
