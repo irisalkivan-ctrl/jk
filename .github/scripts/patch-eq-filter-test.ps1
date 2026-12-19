@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
-$sourcePath = Join-Path $env:PROJECT_DIR 'src-tauri/src/audio_engine.rs'
+$projectRoot = if ($env:RUST_PROJECT_DIR) { $env:RUST_PROJECT_DIR } elseif ($env:PROJECT_DIR) { Join-Path $env:PROJECT_DIR 'src-tauri' } else { throw 'RUST_PROJECT_DIR or PROJECT_DIR must be set.' }
+$sourcePath = Join-Path $projectRoot 'src/audio_engine.rs'
 if (-not (Test-Path -LiteralPath $sourcePath)) { throw "Native audio source not found: $sourcePath" }
 
 $source = Get-Content -LiteralPath $sourcePath -Raw
