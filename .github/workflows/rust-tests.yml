@@ -1,0 +1,67 @@
+name: Rust tests
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - '**/*.rs'
+      - '**/Cargo.toml'
+      - '**/Cargo.lock'
+      - 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
+      - '.github/workflows/rust-tests.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - '**/*.rs'
+      - '**/Cargo.toml'
+      - '**/Cargo.lock'
+      - 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Format and test Rust (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract project archive
+        shell: pwsh
+        run: |
+          $archive = Join-Path $PWD 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
+          if (-not (Test-Path -LiteralPath $archive)) {
+            throw "Project archive not found: $archive"
+          }
+
+          $destination = Join-Path $PWD 'source'
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
+
+          $project = Join-Path $destination 'project/src-tauri'
+          if (-not (Test-Path (Join-Path $project 'Cargo.toml'))) {
+            throw "Cargo.toml not found at expected path: $project"
+          }
+
+          "RUST_PROJECT_DIR=$project" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: source/project/src-tauri -> source/project/src-tauri/target
+
+      - name: Check Rust formatting
+        working-directory: source/project/src-tauri
+        run: cargo fmt --all -- --check
+
+      - name: Run Rust tests
+        working-directory: source/project/src-tauri
+        run: cargo test --locked --all-targets
