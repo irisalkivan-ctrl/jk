@@ -7,15 +7,15 @@ $deckDeps = '}, [decks, mixer, effectUnits]);'
 $crossfaderDeps = '}, [mixer.crossfader]);'
 
 if ($content.Contains('}, [decks, mixer, effectUnits, nativeAudioStatus]);') -and
-    $content.Contains('}, [mixer.crossfader, nativeAudioStatus]);') {
+    $content.Contains('}, [mixer.crossfader, nativeAudioStatus]);') ) {
   Write-Host 'Native audio startup synchronization fix is already applied.'
   exit 0
 }
 
-if (($content.Split($deckDeps).Count - 1) -ne 1) {
+if ([regex]::Matches($content, [regex]::Escape($deckDeps)).Count -ne 1) {
   throw 'Expected exactly one deck DSP effect dependency list; refusing an unsafe patch.'
 }
-if (($content.Split($crossfaderDeps).Count - 1) -ne 1) {
+if ([regex]::Matches($content, [regex]::Escape($crossfaderDeps)).Count -ne 1) {
   throw 'Expected exactly one native crossfader effect dependency list; refusing an unsafe patch.'
 }
 
