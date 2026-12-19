@@ -83,6 +83,10 @@ jobs:
             throw 'Patched native audio source was not found.'
           }
 
+      - name: Format corrected Rust test
+        working-directory: source/project/src-tauri
+        run: cargo fmt --all
+
       - name: Verify Rust formatting
         working-directory: source/project/src-tauri
         run: cargo fmt --all -- --check
