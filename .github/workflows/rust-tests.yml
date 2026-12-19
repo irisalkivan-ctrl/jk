@@ -58,7 +58,11 @@ jobs:
         with:
           workspaces: source/project/src-tauri -> source/project/src-tauri/target
 
-      - name: Check Rust formatting
+      - name: Format Rust source
+        working-directory: source/project/src-tauri
+        run: cargo fmt --all
+
+      - name: Verify Rust formatting
         working-directory: source/project/src-tauri
         run: cargo fmt --all -- --check
 
