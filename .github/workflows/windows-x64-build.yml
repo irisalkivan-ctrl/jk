@@ -28,6 +28,11 @@ jobs:
           if (-not (Test-Path (Join-Path $project 'package.json'))) { throw 'The ZIP does not contain project/package.json.' }
           "PROJECT_DIR=$project" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      - name: Apply Stage 5.2 native audio startup synchronization fix
+        shell: pwsh
+        run: |
+          & (Join-Path $PWD '.github/scripts/patch-native-startup-sync.ps1')
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
