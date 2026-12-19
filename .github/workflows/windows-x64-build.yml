@@ -1,4 +1,4 @@
-# Rebuild trigger: verify the current RISALFM STUDIO Windows installer from main.
+# Rebuild trigger: compile and test the exact source patch before publishing installers.
 name: RISALFM STUDIO Windows x64 installer
 
 on:
@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
+      - '.github/patches/**'
       - '.github/workflows/windows-x64-build.yml'
 
 permissions:
@@ -28,8 +29,16 @@ jobs:
           if (-not (Test-Path (Join-Path $project 'package.json'))) { throw 'The ZIP does not contain project/package.json.' }
           "PROJECT_DIR=$project" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      # Applies the native startup synchronization correction before frontend validation.
-      - name: Apply Stage 5.2 native audio startup synchronization fix
+      - name: Apply Stage 5.3 native reverse and platter-scratch source changes
+        shell: pwsh
+        run: |
+          git apply --check --directory=source/project .github/patches/STAGE-5.3-native-transport.patch
+          if ($LASTEXITCODE -ne 0) { throw 'Stage 5.3 source patch did not match the supplied source archive.' }
+          git apply --directory=source/project .github/patches/STAGE-5.3-native-transport.patch
+          if ($LASTEXITCODE -ne 0) { throw 'Could not apply Stage 5.3 native transport source patch.' }
+
+      # Retained as a guard for older source archives; Stage 5.3 already includes this sync fix.
+      - name: Verify Stage 5.2 native audio startup synchronization
         shell: pwsh
         run: |
           & (Join-Path $PWD '.github/scripts/patch-native-startup-sync.ps1')
@@ -70,12 +79,14 @@ jobs:
           if (-not (Test-Path (Join-Path $env:PROJECT_DIR 'src-tauri/src/audio_engine.rs'))) {
             throw 'Patched native audio source was not found.'
           }
-      - name: Format corrected Rust test
+
+      - name: Verify Rust formatting
         working-directory: source/project/src-tauri
-        run: cargo fmt --all
+        run: cargo fmt --all -- --check
+
       - name: Test native audio engine
         working-directory: source/project/src-tauri
-        run: cargo test --locked
+        run: cargo test --locked --all-targets
 
       - name: Build Tauri desktop installers
         working-directory: source/project
