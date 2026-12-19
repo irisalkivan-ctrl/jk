@@ -1,12 +1,13 @@
-use std::{fs, path::Path};
+use std::{env, fs, path::PathBuf};
 
 fn main() {
     // Generate a tiny valid Windows ICO so a clean checkout can build without
     // relying on an untracked binary asset.
-    let icons = Path::new("icons");
+    let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    let icons = manifest_dir.join("icons");
     fs::create_dir_all(icons).expect("create Tauri icons directory");
 
-    let mut ico: Vec<u8> = vec![
+    let ico: Vec<u8> = vec![
         0, 0, 1, 0, 1, 0, // ICONDIR: one image
         1, 1, 0, 0, 1, 0, 32, 0, // ICONDIRENTRY: 1x1, 32-bit
         48, 0, 0, 0, 22, 0, 0, 0, // image size and offset
