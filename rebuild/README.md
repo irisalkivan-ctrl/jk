@@ -1,21 +1,36 @@
-# RISALFM STUDIO — clean rebuild
+# RISALFM STUDIO — Clean rebuild
 
-A fresh Windows-first DJ desktop application. This project is intentionally isolated in `rebuild/`; the previous application remains untouched.
+This folder is a new desktop application, separate from the earlier prototype and Stage 5 source archive.
 
-## Product direction
-- Product: RISALFM STUDIO
-- Tagline: YOUR MUSIC. YOUR MIX. YOUR STUDIO.
-- Visual direction: compact, dark graphite VirtualDJ-inspired workspace; blue/cyan left deck, red right deck, large platters, stacked colored waveforms, central mixer and integrated music browser.
-- Four-deck architecture with two primary deck surfaces initially visible.
-- Real audio behaviour only: loaded tracks must play through the application audio graph; mixer/EQ/filter controls must affect the output. Hardware routing, MIDI, cue/PFL, recording and advanced effects remain explicitly unavailable until implemented and tested.
+## Stack
+- React + TypeScript + Vite
+- Tauri 2 desktop shell
+- Web Audio API for local playback and DSP
 
-## Development
-```sh
-npm install
-npm run dev
-npm run build
-npm run desktop:dev
-npm run desktop:build
-```
+## Implemented in this first playable foundation
+- Four independent local audio deck slots (A–D).
+- Import local audio files and search the imported track list.
+- Per-deck playback, seeking and waveform peak preview generated from decoded audio.
+- Jog platter drag-to-seek with temporary playback-rate change.
+- Per-deck pitch-rate control (speed changes; this is not pitch-preserving time stretch).
+- Per-deck 3-band EQ, low-pass filter, echo send and level.
+- Cue-point set/return and manual loop-in/loop-out controls.
+- Master level and four-deck crossfader routing.
+- Recording of the actual master output mix to a downloadable WebM audio file.
+- Windows installer workflow (MSI and NSIS EXE).
 
-This is a new application, not a patch to the previous source archive. The first milestone establishes the desktop shell and the new interface/audio architecture. Feature claims will be added only after implementation and tests.
+## Not implemented / not certified yet
+- ASIO/WASAPI low-latency device engine and device selection.
+- Separate headphone/cue/PFL bus and pre-listening.
+- MIDI/HID controller mapping and hardware jog integration.
+- Beat-grid/BPM analysis, beat sync, beat jump and quantized loops.
+- Pitch-preserving time stretch, reverse playback and production-grade scratch.
+- Hot-cue banks, sampler engine, stems separation and advanced multi-effect rack.
+- Live broadcasting/streaming.
+- User settings pages and persistent library database.
+- Physical Windows hardware compatibility testing and performance tuning.
+
+Unavailable actions remain disabled rather than being presented as working. This Web Audio foundation is not yet a full VirtualDJ-equivalent professional DJ engine.
+
+## Build
+From this directory run `npm install`, `npm run typecheck`, `npm run build`, and `npm run desktop:build`. The GitHub Actions workflow `.github/workflows/risalfm-studio-rebuild.yml` builds Windows installers and uploads them as an artifact after a successful build.
