@@ -5,7 +5,7 @@ fn main() {
     // relying on an untracked binary asset.
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let icons = manifest_dir.join("icons");
-    fs::create_dir_all(icons).expect("create Tauri icons directory");
+    fs::create_dir_all(&icons).expect("create Tauri icons directory");
 
     let ico: Vec<u8> = vec![
         0, 0, 1, 0, 1, 0, // ICONDIR: one image
