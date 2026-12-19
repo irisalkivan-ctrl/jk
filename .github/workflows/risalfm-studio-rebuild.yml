@@ -1,0 +1,51 @@
+name: RISALFM STUDIO clean rebuild - Windows
+
+concurrency:
+  group: risalfm-studio-clean-rebuild-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/risalfm-studio-rebuild.yml"
+  push:
+    branches: [risalfm-studio-clean-rebuild]
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/risalfm-studio-rebuild.yml"
+  workflow_dispatch:
+
+jobs:
+  windows-desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rebuild
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Build frontend
+        run: npm run build
+      - name: Build Windows desktop installers
+        run: npm run desktop:build
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: RISALFM-STUDIO-2.0.0-Windows
+          path: |
+            rebuild/src-tauri/target/release/bundle/msi/*.msi
+            rebuild/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
