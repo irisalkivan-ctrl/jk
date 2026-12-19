@@ -3,3 +3,4 @@
 button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.45)}nav button:disabled{cursor:not-allowed;color:#64717e}
 .jogwheel{cursor:grab;touch-action:none;user-select:none}.jogwheel:active{cursor:grabbing;filter:brightness(1.2)}
 .deck-action{height:25px;padding:0 7px;border:1px solid #3a4855;border-radius:3px;background:#202a34;color:#aebdca;font-size:7px;font-weight:800;letter-spacing:.5px}.deck-action:disabled{opacity:.3}.eq label{min-width:52px}.eq label:nth-last-child(-n+3){max-width:15%}.compact .eq label:nth-last-child(-n+3){display:none}
+.header-actions .recording{border-color:#b94b58;background:#48232b;color:#ff9ca5}.header-actions .recording small{background:#7d2c39;color:#fff}
