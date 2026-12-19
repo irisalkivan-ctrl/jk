@@ -1,5 +1,9 @@
 name: RISALFM STUDIO clean rebuild - Windows
 
+concurrency:
+  group: risalfm-studio-clean-rebuild-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     branches: [main]
