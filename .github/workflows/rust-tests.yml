@@ -8,6 +8,7 @@ on:
       - '**/Cargo.toml'
       - '**/Cargo.lock'
       - 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
+      - '.github/patches/**'
       - '.github/workflows/rust-tests.yml'
       - '.github/scripts/**'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - '**/Cargo.toml'
       - '**/Cargo.lock'
       - 'RISALFM-STUDIO-1.1.0-stage5.1-user-corrections.zip'
+      - '.github/patches/**'
       - '.github/scripts/**'
   workflow_dispatch:
 
@@ -49,6 +51,14 @@ jobs:
           }
 
           "RUST_PROJECT_DIR=$project" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Apply Stage 5.3 native reverse and platter-scratch source changes
+        shell: pwsh
+        run: |
+          git apply --check --directory=source/project .github/patches/STAGE-5.3-native-transport.patch
+          if ($LASTEXITCODE -ne 0) { throw 'Stage 5.3 source patch did not match the supplied source archive.' }
+          git apply --directory=source/project .github/patches/STAGE-5.3-native-transport.patch
+          if ($LASTEXITCODE -ne 0) { throw 'Could not apply Stage 5.3 native transport source patch.' }
 
       - name: Install stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
