@@ -1,6 +1,11 @@
 name: RISALFM STUDIO clean rebuild - Windows
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/risalfm-studio-rebuild.yml"
   push:
     branches: [risalfm-studio-clean-rebuild]
     paths:
